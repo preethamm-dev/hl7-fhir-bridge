@@ -90,8 +90,9 @@ def query(db: Path, sql: str) -> list[tuple]:
     """Run one query on a short-lived connection that is always closed.
 
     `with sqlite3.connect(...) as conn:` commits or rolls back at the end of the block but does
-    NOT close the connection. Polling that way leaked a connection (file handles and cache
-    memory) every 20 ms, until opening the database failed.
+    NOT close the connection; it is closed only when the garbage collector frees it. Polling
+    that way every 20 ms held about 200 MB of memory after 20,000 polls (learning guide,
+    chapter 17).
     """
     conn = sqlite3.connect(db, timeout=30)
     try:
@@ -248,35 +249,49 @@ def _median_case(fn, repeats: int, key: str = "messages_per_second") -> dict:
     return result
 
 
-def run_benchmarks(out: Path, patients: int = 1500, repeats: int = 3, disks: dict[str, Path] | None = None) -> dict:
+def run_benchmarks(out: Path, patients: int = 1500, repeats: int = 3, disks: dict[str, Path] | None = None,
+                   only: str | None = None) -> dict:
+    """Run every section, or with `only` one section, updating that section in an existing file."""
     workdir = Path(tempfile.mkdtemp(prefix="hl7bench-"))
     disks = disks or {"wsl-ext4": workdir}
     messages = [e.text for e in generate(GeneratorConfig(patients=patients, seed=21))]
     schema = FhirSchema()
-    results: dict = {"machine": machine_info(), "messages": len(messages), "repeats": repeats, "cases": {}}
+    if only and out.exists():
+        results = json.loads(out.read_text())
+    else:
+        results = {"machine": machine_info(), "messages": len(messages), "repeats": repeats, "cases": {}}
     cases = results["cases"]
 
     def log(name: str, value: dict) -> None:
         cases[name] = value
         print(f"{name:<34} {json.dumps({k: v for k, v in value.items() if k != 'runs'})}", flush=True)
 
-    log("stages", bench_stages(messages, schema))
+    def wanted(section: str) -> bool:
+        return only is None or only == section
 
-    intake_messages = messages[:3000]
-    for disk, path in disks.items():
-        path.mkdir(parents=True, exist_ok=True)
-        for group_commit in (False, True):
-            for connections in (1, 8, 64):
-                name = f"intake-{disk}-{'group' if group_commit else 'single'}-{connections}"
-                log(name, _median_case(
-                    lambda: bench_intake(workdir, path, intake_messages, connections, group_commit), repeats))
+    if wanted("stages"):
+        log("stages", bench_stages(messages, schema))
 
-    backlog = workdir / "backlog.db"
-    fill_backlog(workdir, backlog, messages)
-    for workers in (1, 2, 4, 8, 16):
-        log(f"delivery-{workers}-workers", _median_case(lambda: bench_delivery(workdir, backlog, workers, 5.0), repeats))
+    if wanted("intake"):
+        intake_messages = messages[:3000]
+        for disk, path in disks.items():
+            path.mkdir(parents=True, exist_ok=True)
+            for group_commit in (False, True):
+                for connections in (1, 8, 64):
+                    name = f"intake-{disk}-{'group' if group_commit else 'single'}-{connections}"
+                    log(name, _median_case(
+                        lambda: bench_intake(workdir, path, intake_messages, connections, group_commit), repeats))
 
-    log("steady-100-per-second", bench_steady(workdir, messages[:2000], 100.0, 5.0))
+    if wanted("delivery"):
+        backlog = workdir / "backlog.db"
+        fill_backlog(workdir, backlog, messages)
+        for workers in (1, 2, 4, 8, 16):
+            log(f"delivery-{workers}-workers",
+                _median_case(lambda: bench_delivery(workdir, backlog, workers, 5.0), repeats))
+
+    if wanted("steady"):
+        log("steady-100-per-second", _median_case(lambda: bench_steady(workdir, messages[:2000], 100.0, 5.0),
+                                                  repeats, key="receipt_to_delivery_p50_ms"))
 
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(results, indent=2) + "\n")

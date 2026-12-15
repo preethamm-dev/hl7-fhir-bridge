@@ -140,7 +140,8 @@ def cmd_bench(args) -> int:
     for spec in args.disk:
         name, _, path = spec.partition("=")
         disks[name] = Path(path)
-    results = run_benchmarks(Path(args.out), patients=args.patients, repeats=args.repeats, disks=disks)
+    results = run_benchmarks(Path(args.out), patients=args.patients, repeats=args.repeats, disks=disks,
+                             only=args.only)
     return 0 if results else 1
 
 
@@ -214,6 +215,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--repeats", type=int, default=3)
     s.add_argument("--disk", action="append", default=[], metavar="NAME=DIR",
                    help="also measure intake with the database in DIR (repeatable)")
+    s.add_argument("--only", choices=["stages", "intake", "delivery", "steady"],
+                   help="run one section and update it in the existing results file")
     s.set_defaults(fn=cmd_bench)
     return p
 
