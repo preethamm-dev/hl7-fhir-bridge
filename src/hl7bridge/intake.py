@@ -89,6 +89,11 @@ def decode(payload: bytes) -> str:
         return payload.decode("latin-1")
 
 
+def _log_if_failed(future) -> None:
+    if not future.cancelled() and future.exception() is not None:
+        log.error("could not record a refused message: %s", future.exception())
+
+
 class Intake:
     def __init__(
         self,
@@ -230,8 +235,9 @@ class Intake:
         self.stats.rejected += 1
         log.info("refused %s %s: %s %s", sender, control_id, code, reason)
         row = (sender, control_id, code, reason, raw)
-        # Fire and forget, on the database thread: the ACK doesn't wait for this record.
-        self._db_thread.submit(self._store.record_rejected, [row])
+        # Fire and forget, on the database thread: the ACK doesn't wait for this record. The
+        # sender already has the AE/AR, but a record that fails to save must still be visible.
+        self._db_thread.submit(self._store.record_rejected, [row]).add_done_callback(_log_if_failed)
 
     # --- the writer: group commit ---
 

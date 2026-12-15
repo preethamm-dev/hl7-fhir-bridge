@@ -111,10 +111,13 @@ class BridgeTest(unittest.TestCase):
             unsupported = client.send(samples.message(samples.msh("SIU^S12", "M10"), samples.PID))
             self.assertEqual(ack_code(unsupported)[0], "AR")
             self.assertEqual(ack_code(client.send("this is not HL7"))[0], "AR")
-            counts = wait_until_delivered(self.db)
+            wait_until_delivered(self.db)
         finally:
             client.close()
             bridge.stop()
+        # The ACK doesn't wait for a refused message to be recorded: that happens afterwards, on the
+        # database thread. Stopping the bridge finishes that thread's work, so count after it.
+        counts = wait_until_delivered(self.db)
         self.assertEqual((counts["delivered"], counts["rejected"]), (1, 4))
 
     def test_dead_letters_wait_for_a_person_then_go_through(self):
