@@ -1030,6 +1030,28 @@ and does it again after converting the line endings to Windows-style `\r\n`.
 **Lesson.** Run your README exactly as a new user would. The one path no test covered was the
 first one a user takes.
 
+## 8. A test that passed on my laptop and failed in CI
+
+**Symptom.** The first CI run failed on Python 3.12 and 3.13: the ACK test expected 4 refused
+messages in the `rejected` table and found 2.
+
+**Cause.** A refused message is recorded *after* its AE/AR is sent, on the database thread
+("fire and forget"), so the ACK isn't slowed down. The test counted the table as soon as it had
+the last ACK, before that thread had caught up. On my laptop the thread happened to be quicker
+than the test; on the CI machines it wasn't. A race in the test, not in the bridge.
+
+**How I confirmed it.** I made recording deliberately slow (a 0.3 s sleep) and ran the old test:
+it then found 0 of 4, every time.
+
+**Fix.** Count after stopping the bridge. Stopping runs the last database job (closing the store)
+on the same single thread, after every queued record, so by then all of them are on disk. The
+test now passes even with the slow recording. And a record that fails to save is now logged; a
+fire-and-forget future used to swallow its exception silently.
+
+**Lesson.** When work is deliberately asynchronous, a test must wait for a *guarantee* (here, a
+clean stop), not for "it's usually done by now". A test that passes only on fast machines isn't
+finished.
+
 ---
 
 # Chapter 18 — What the benchmarks say 🟡
