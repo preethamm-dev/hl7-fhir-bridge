@@ -1,0 +1,95 @@
+{
+  "ok": true,
+  "patients": 2000,
+  "messages": 13677,
+  "kills": 10,
+  "kill_timeline": [
+    {
+      "kill": 1,
+      "during": "sending",
+      "restarted_with_workers": 2
+    },
+    {
+      "kill": 2,
+      "during": "sending",
+      "restarted_with_workers": 3
+    },
+    {
+      "kill": 3,
+      "during": "sending",
+      "restarted_with_workers": 4
+    },
+    {
+      "kill": 4,
+      "during": "sending",
+      "restarted_with_workers": 2
+    },
+    {
+      "kill": 5,
+      "during": "sending",
+      "restarted_with_workers": 3
+    },
+    {
+      "kill": 6,
+      "during": "sending",
+      "restarted_with_workers": 4
+    },
+    {
+      "kill": 7,
+      "during": "sending",
+      "restarted_with_workers": 2
+    },
+    {
+      "kill": 8,
+      "during": "sending",
+      "restarted_with_workers": 3
+    },
+    {
+      "kill": 9,
+      "during": "sending",
+      "restarted_with_workers": 4
+    },
+    {
+      "kill": 10,
+      "during": "sending",
+      "restarted_with_workers": 2
+    }
+  ],
+  "sender": {
+    "acks": {
+      "AA": 13677
+    },
+    "resends_after_no_ack": 384
+  },
+  "store": {
+    "pending": 0,
+    "delivered": 13677,
+    "dead": 0,
+    "rejected": 0
+  },
+  "messages_lost": 0,
+  "every_message_stored_exactly_once": true,
+  "fhir_server": {
+    "transactions_applied": 13977,
+    "repeat_deliveries": 300,
+    "resources": {
+      "DiagnosticReport": 4029,
+      "Encounter": 2000,
+      "MedicationRequest": 2972,
+      "Observation": 5371,
+      "Patient": 2000,
+      "ServiceRequest": 4029
+    },
+    "injected_error_rate": 0.05,
+    "injected_lost_response_rate": 0.02
+  },
+  "comparison_with_reference": {
+    "ok": true,
+    "expected_resources": 20401,
+    "actual_resources": 20401,
+    "missing": [],
+    "unexpected": [],
+    "different": []
+  },
+  "seconds": 106.6
+}

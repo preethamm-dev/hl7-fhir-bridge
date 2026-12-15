@@ -1,0 +1,298 @@
+{
+  "machine": {
+    "python": "3.14.4",
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "logical_cpus": 8,
+    "memory_gib": 3.7
+  },
+  "messages": 10164,
+  "repeats": 3,
+  "cases": {
+    "stages": {
+      "ADT^A01": {
+        "messages": 73,
+        "parse_us": 5.1,
+        "convert_us": 83.0,
+        "validate_us": 569.8,
+        "resources_per_message": 2.0
+      },
+      "ADT^A03": {
+        "messages": 400,
+        "parse_us": 4.9,
+        "convert_us": 95.1,
+        "validate_us": 627.3,
+        "resources_per_message": 2.0
+      },
+      "ADT^A04": {
+        "messages": 400,
+        "parse_us": 5.4,
+        "convert_us": 83.8,
+        "validate_us": 613.1,
+        "resources_per_message": 2.0
+      },
+      "ADT^A08": {
+        "messages": 314,
+        "parse_us": 6.7,
+        "convert_us": 49.9,
+        "validate_us": 297.7,
+        "resources_per_message": 1.0
+      },
+      "ORM^O01": {
+        "messages": 400,
+        "parse_us": 8.4,
+        "convert_us": 138.4,
+        "validate_us": 1016.9,
+        "resources_per_message": 3.0
+      },
+      "ORU^R01": {
+        "messages": 400,
+        "parse_us": 14.3,
+        "convert_us": 187.2,
+        "validate_us": 1322.7,
+        "resources_per_message": 3.35
+      },
+      "RDE^O11": {
+        "messages": 400,
+        "parse_us": 8.3,
+        "convert_us": 154.5,
+        "validate_us": 1173.5,
+        "resources_per_message": 2.54
+      }
+    },
+    "intake-wsl-ext4-single-1": {
+      "messages_per_second": 477,
+      "ack_p50_ms": 2.0,
+      "ack_p99_ms": 4.32,
+      "stored": 3000,
+      "acks": {
+        "AA": 3000
+      },
+      "runs": [
+        412,
+        477,
+        487
+      ]
+    },
+    "intake-wsl-ext4-single-8": {
+      "messages_per_second": 508,
+      "ack_p50_ms": 14.82,
+      "ack_p99_ms": 23.32,
+      "stored": 3000,
+      "acks": {
+        "AA": 3000
+      },
+      "runs": [
+        504,
+        508,
+        514
+      ]
+    },
+    "intake-wsl-ext4-single-64": {
+      "messages_per_second": 379,
+      "ack_p50_ms": 130.2,
+      "ack_p99_ms": 227.81,
+      "stored": 3000,
+      "acks": {
+        "AA": 3000
+      },
+      "runs": [
+        362,
+        379,
+        419
+      ]
+    },
+    "intake-wsl-ext4-group-1": {
+      "messages_per_second": 337,
+      "ack_p50_ms": 2.68,
+      "ack_p99_ms": 11.29,
+      "stored": 3000,
+      "acks": {
+        "AA": 3000
+      },
+      "runs": [
+        309,
+        337,
+        358
+      ]
+    },
+    "intake-wsl-ext4-group-8": {
+      "messages_per_second": 423,
+      "ack_p50_ms": 16.92,
+      "ack_p99_ms": 47.52,
+      "stored": 3000,
+      "acks": {
+        "AA": 3000
+      },
+      "runs": [
+        350,
+        423,
+        588
+      ]
+    },
+    "intake-wsl-ext4-group-64": {
+      "messages_per_second": 535,
+      "ack_p50_ms": 99.68,
+      "ack_p99_ms": 203.25,
+      "stored": 3000,
+      "acks": {
+        "AA": 3000
+      },
+      "runs": [
+        526,
+        535,
+        608
+      ]
+    },
+    "intake-windows-ntfs-single-1": {
+      "messages_per_second": 66,
+      "ack_p50_ms": 13.58,
+      "ack_p99_ms": 44.79,
+      "stored": 3000,
+      "acks": {
+        "AA": 3000
+      },
+      "runs": [
+        55,
+        66,
+        69
+      ]
+    },
+    "intake-windows-ntfs-single-8": {
+      "messages_per_second": 47,
+      "ack_p50_ms": 130.6,
+      "ack_p99_ms": 575.04,
+      "stored": 3000,
+      "acks": {
+        "AA": 3000
+      },
+      "runs": [
+        44,
+        47,
+        58
+      ]
+    },
+    "intake-windows-ntfs-single-64": {
+      "messages_per_second": 56,
+      "ack_p50_ms": 981.92,
+      "ack_p99_ms": 1946.92,
+      "stored": 3000,
+      "acks": {
+        "AA": 3000
+      },
+      "runs": [
+        46,
+        56,
+        61
+      ]
+    },
+    "intake-windows-ntfs-group-1": {
+      "messages_per_second": 47,
+      "ack_p50_ms": 17.73,
+      "ack_p99_ms": 90.66,
+      "stored": 3000,
+      "acks": {
+        "AA": 3000
+      },
+      "runs": [
+        44,
+        47,
+        67
+      ]
+    },
+    "intake-windows-ntfs-group-8": {
+      "messages_per_second": 114,
+      "ack_p50_ms": 52.16,
+      "ack_p99_ms": 307.17,
+      "stored": 3000,
+      "acks": {
+        "AA": 3000
+      },
+      "runs": [
+        112,
+        114,
+        118
+      ]
+    },
+    "intake-windows-ntfs-group-64": {
+      "messages_per_second": 181,
+      "ack_p50_ms": 241.58,
+      "ack_p99_ms": 1176.92,
+      "stored": 3000,
+      "acks": {
+        "AA": 3000
+      },
+      "runs": [
+        157,
+        181,
+        185
+      ]
+    },
+    "delivery-1-workers": {
+      "messages": 10164,
+      "messages_per_second": 150,
+      "seconds": 67.94,
+      "startup_seconds": 0.2,
+      "runs": [
+        150,
+        150,
+        152
+      ]
+    },
+    "delivery-2-workers": {
+      "messages": 10164,
+      "messages_per_second": 294,
+      "seconds": 34.54,
+      "startup_seconds": 0.22,
+      "runs": [
+        280,
+        294,
+        303
+      ]
+    },
+    "delivery-4-workers": {
+      "messages": 10164,
+      "messages_per_second": 506,
+      "seconds": 20.11,
+      "startup_seconds": 0.51,
+      "runs": [
+        457,
+        506,
+        551
+      ]
+    },
+    "delivery-8-workers": {
+      "messages": 10164,
+      "messages_per_second": 682,
+      "seconds": 14.9,
+      "startup_seconds": 0.35,
+      "runs": [
+        594,
+        682,
+        694
+      ]
+    },
+    "delivery-16-workers": {
+      "messages": 10164,
+      "messages_per_second": 592,
+      "seconds": 17.16,
+      "startup_seconds": 0.35,
+      "runs": [
+        575,
+        592,
+        647
+      ]
+    },
+    "steady-100-per-second": {
+      "rate_per_second": 100.0,
+      "messages": 2000,
+      "receipt_to_delivery_p50_ms": 12.9,
+      "receipt_to_delivery_p99_ms": 134.2,
+      "runs": [
+        12.8,
+        12.9,
+        13.1
+      ]
+    }
+  }
+}
