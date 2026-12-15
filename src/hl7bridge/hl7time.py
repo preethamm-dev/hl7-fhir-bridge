@@ -10,7 +10,7 @@ HL7 v2 writes times as digits with optional precision and an optional offset:
 FHIR uses ISO 8601 with dashes and colons, keeps the same precision for
 dates, and requires a time zone whenever a time of day is present. When an
 HL7 timestamp has a time but no offset, the bridge applies the configured
-default (``+05:30``, India Standard Time). ADR 0005 explains that choice.
+default (``+05:30``, India Standard Time). ADR 0006 explains that choice.
 """
 
 from __future__ import annotations

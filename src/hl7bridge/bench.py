@@ -86,6 +86,20 @@ def start_bridge(workdir: Path, db: Path, *, fhir_url: str | None = None, worker
     return proc, port
 
 
+def query(db: Path, sql: str) -> list[tuple]:
+    """Run one query on a short-lived connection that is always closed.
+
+    `with sqlite3.connect(...) as conn:` commits or rolls back at the end of the block but does
+    NOT close the connection. Polling that way leaked a connection (file handles and cache
+    memory) every 20 ms, until opening the database failed.
+    """
+    conn = sqlite3.connect(db, timeout=30)
+    try:
+        return conn.execute(sql).fetchall()
+    finally:
+        conn.close()
+
+
 def remove_db(db: Path) -> None:
     for suffix in ("", "-wal", "-shm"):
         Path(f"{db}{suffix}").unlink(missing_ok=True)
@@ -106,6 +120,8 @@ def bench_stages(messages: list[str], schema: FhirSchema) -> dict:
     by_type: dict[str, list[str]] = {}
     for text in messages:
         by_type.setdefault(Message.parse(text).type_name, []).append(text)
+    for texts in by_type.values():  # warm up: each resource type's validator is built on first use
+        schema.bundle_errors(convert(Message.parse(texts[0])).bundle)
     out = {}
     for type_name, texts in sorted(by_type.items()):
         texts = texts[:400]
@@ -142,8 +158,7 @@ def bench_intake(workdir: Path, disk_dir: Path, messages: list[str], connections
         seconds = time.perf_counter() - t
     finally:
         _kill_group(proc)
-    with sqlite3.connect(db) as conn:
-        stored = conn.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
+    stored = query(db, "SELECT COUNT(*) FROM messages")[0][0]
     remove_db(db)
     return {
         "messages_per_second": round(len(messages) / seconds),
@@ -165,13 +180,11 @@ def fill_backlog(workdir: Path, db: Path, messages: list[str]) -> None:
         send_parallel("127.0.0.1", port, split_by_patient(messages, 8))
     finally:
         _kill_group(proc)
-    with sqlite3.connect(db) as conn:
-        conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    query(db, "PRAGMA wal_checkpoint(TRUNCATE)")
 
 
 def pending(db: Path) -> int:
-    with sqlite3.connect(db, timeout=30) as conn:
-        return conn.execute("SELECT COUNT(*) FROM messages WHERE state = 'pending'").fetchone()[0]
+    return query(db, "SELECT COUNT(*) FROM messages WHERE state = 'pending'")[0][0]
 
 
 def bench_delivery(workdir: Path, backlog: Path, workers: int, latency_ms: float) -> dict:
@@ -211,8 +224,7 @@ def bench_steady(workdir: Path, messages: list[str], rate: float, latency_ms: fl
         send_parallel("127.0.0.1", port, streams, pace_s=per_stream_interval)
         while pending(db):
             time.sleep(0.05)
-        with sqlite3.connect(db) as conn:
-            delays = [row[0] for row in conn.execute("SELECT delivered_at - received_at FROM messages")]
+        delays = [row[0] for row in query(db, "SELECT delivered_at - received_at FROM messages")]
     finally:
         _kill_group(proc)
         _kill_group(fhir)
