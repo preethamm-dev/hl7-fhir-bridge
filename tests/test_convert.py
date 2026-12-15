@@ -1,4 +1,6 @@
+import tempfile
 import unittest
+from pathlib import Path
 
 from hl7bridge import ack
 from hl7bridge.convert import (
@@ -12,7 +14,7 @@ from hl7bridge.convert import (
     convert,
 )
 from hl7bridge.fhirschema import FhirSchema
-from hl7bridge.generator import GeneratorConfig, generate
+from hl7bridge.generator import GeneratorConfig, generate, read, write
 from hl7bridge.hl7 import Message
 from hl7bridge.hl7 import make_segment as seg
 
@@ -179,6 +181,16 @@ class SchemaTest(unittest.TestCase):
         for event in generate(GeneratorConfig(patients=150, seed=3)):
             bundle = convert(Message.parse(event.text)).bundle
             self.assertEqual(SCHEMA.bundle_errors(bundle), [], event.text)
+
+    def test_message_files_read_back_whole_messages(self):
+        events = generate(GeneratorConfig(patients=20, seed=5))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "messages.hl7"
+            write(events, path)
+            self.assertEqual(read(path), [e.text for e in events])
+            # the same file after an editor on Windows converted it to CRLF line endings
+            path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+            self.assertEqual(read(path), [e.text for e in events])
 
 
 class AckTest(unittest.TestCase):

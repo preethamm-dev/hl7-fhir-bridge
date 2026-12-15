@@ -284,5 +284,10 @@ def write(events: list[Event], path: Path) -> None:
 
 
 def read(path: Path) -> list[str]:
-    with open(path, encoding="utf-8", newline="") as f:
-        return [line.rstrip("\n") + "\r" for line in f if line.strip()]
+    """Read a file written by write(): one message per line.
+
+    Split on \\n only. Iterating over a file opened with newline="" also ends a line at every
+    \\r, which here means at every segment.
+    """
+    text = path.read_bytes().decode("utf-8")
+    return [line.rstrip("\r") + "\r" for line in text.split("\n") if line.strip()]
