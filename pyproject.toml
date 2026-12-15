@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hl7-fhir-bridge"
+version = "0.1.0"
+description = "A hospital integration engine: receives HL7 v2 over MLLP, converts to FHIR R4 validated against the official schema, and delivers with store-and-forward guarantees."
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Preetham Murthy B", email = "preetham.codes@gmail.com" }]
+# The only dependency: a JSON Schema validator, to check output against the official FHIR schema.
+dependencies = ["jsonschema>=4.18"]
+
+[project.scripts]
+hl7bridge = "hl7bridge.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
